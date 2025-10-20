@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🎁 Guess & Reveal — Rohan's Birthday Game</title>
+  <style>
+    :root{--bg:#0a0f24;--card:#11193b;--accent:#ffb86b;--muted:#9ca3af}
+    *{box-sizing:border-box;font-family:'Poppins',ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{margin:0;background:linear-gradient(180deg,#050816,var(--bg));color:#e6eef8;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;overflow-x:hidden}
+    .wrap{width:100%;max-width:760px;animation:fadeIn 1s ease-in}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02));border-radius:18px;padding:28px;box-shadow:0 8px 30px rgba(0,0,0,0.5);backdrop-filter:blur(8px)}
+    h1{margin:0 0 8px;font-size:26px;text-align:center;background:linear-gradient(90deg,#ffb86b,#ff9e4a);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    p.lead{margin:0 0 18px;color:var(--muted);text-align:center}
+    .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:20px}
+    .day{background:#081527;border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,0.08);user-select:none;transition:all .2s}
+    .day:hover{transform:translateY(-4px) scale(1.05);box-shadow:0 8px 20px rgba(0,0,0,0.6)}
+    .day.selected{background:linear-gradient(180deg,var(--accent),#ff9e4a);color:#061018;font-weight:700;box-shadow:0 10px 30px rgba(255,120,40,0.3)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.1);padding:10px 14px;border-radius:10px;color:inherit;cursor:pointer;transition:all .2s}
+    button:hover{background:rgba(255,255,255,0.05)}
+    button.primary{background:linear-gradient(90deg,var(--accent),#ff9e4a);border:none;color:#061018;font-weight:600}
+    .result{margin-top:18px;padding:14px;border-radius:10px;background:rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .small{font-size:13px;color:var(--muted)}
+    .share{display:flex;gap:8px;margin-top:8px}
+    .hint{margin-top:14px;font-size:13px;color:var(--muted);text-align:center}
+    footer{margin-top:18px;font-size:12px;color:var(--muted);text-align:center}
+    .confetti{position:fixed;pointer-events:none;left:0;top:0;width:100%;height:100%;overflow:hidden}
+    .secret{display:none;text-align:center;margin-top:16px;font-size:18px;color:#ffb86b;font-weight:600}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>🎉 November Birthday — Secret Game by Rohan</h1>
+      <p class="lead">Pick your special day in November & unlock a surprise message! 🎁</p>
+
+      <div class="grid" id="grid" aria-label="November calendar days"></div>
+
+      <div class="controls">
+        <button id="resetBtn">Reset</button>
+        <button id="randomBtn">Surprise me</button>
+        <button id="copyBtn">Copy result text</button>
+        <button id="mailtoBtn" class="primary">Send by Email ✉️</button>
+      </div>
+
+      <div class="result" id="result" style="display:none">
+        <div>
+          <div style="font-weight:700;font-size:18px" id="picked">—</div>
+          <div class="small">Share to let Rohan know 😊</div>
+        </div>
+        <div class="share">
+          <button id="copyLink">Copy share text</button>
+          <button id="openMail">Open mail</button>
+        </div>
+      </div>
+
+      <div id="secretMsg" class="secret">💌 Rohan says: Can’t wait to wish you on your special day! 🎂</div>
+
+      <p class="hint">After choosing your date, tap <strong>Open mail</strong> to send it to Rohan directly!</p>
+      <footer>Made with 💖 by Rohan</footer>
+    </div>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    const grid = document.getElementById('grid');
+    for (let d = 1; d <= 30; d++){
+      const el = document.createElement('div');
+      el.className = 'day';
+      el.textContent = d;
+      el.dataset.day = d;
+      el.addEventListener('click', () => pickDay(d, el));
+      grid.appendChild(el);
+    }
+
+    let selected = null;
+    const resultBox = document.getElementById('result');
+    const pickedEl = document.getElementById('picked');
+    const secretMsg = document.getElementById('secretMsg');
+
+    function pickDay(d, el){
+      document.querySelectorAll('.day').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      selected = d;
+      pickedEl.textContent = `You picked: November ${d}`;
+      resultBox.style.display = 'flex';
+      secretMsg.style.display = 'block';
+      showConfetti();
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      document.querySelectorAll('.day').forEach(x => x.classList.remove('selected'));
+      selected = null; resultBox.style.display = 'none'; pickedEl.textContent = '—'; secretMsg.style.display='none';
+    });
+
+    document.getElementById('randomBtn').addEventListener('click', ()=>{
+      const r = Math.floor(Math.random()*30)+1;
+      const el = document.querySelector(`.day[data-day='${r}']`);
+      el.scrollIntoView({behavior:'smooth',block:'center'});
+      pickDay(r, el);
+    });
+
+    function shareText(){
+      if(!selected) return 'No date selected yet.';
+      return `Hey Rohan! My birthday is November ${selected}. 🎂`;
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', async ()=>{
+      const txt = shareText();
+      try{ await navigator.clipboard.writeText(txt); alert('Share text copied! Paste in chat.'); }catch(e){ prompt('Copy this text:', txt); }
+    });
+
+    document.getElementById('copyLink').addEventListener('click', async ()=>{
+      if(!selected){ alert('Pick a date first!'); return; }
+      const txt = shareText();
+      try{ await navigator.clipboard.writeText(txt); alert('Copied!'); }catch(e){ prompt('Copy this text:', txt); }
+    });
+
+    document.getElementById('openMail').addEventListener('click', ()=>{
+      if(!selected){ alert('Pick a date first!'); return; }
+      const subject = encodeURIComponent('My birthday — November ' + selected);
+      const body = encodeURIComponent(`Hey Rohan!\n\nMy birthday is November ${selected}.\nSee you! 🎉`);
+      window.location.href = `mailto:rohanbisht063@gmail.com?subject=${subject}&body=${body}`;
+    });
+
+    document.getElementById('mailtoBtn').addEventListener('click', ()=>{
+      if(!selected){ alert('Pick a date first!'); return; }
+      const subject = encodeURIComponent('My birthday — November ' + selected);
+      const body = encodeURIComponent(`Hey Rohan!\n\nMy birthday is November ${selected}.\nSee you! 🎉`);
+      window.location.href = `mailto:rohanbisht063@gmail.com?subject=${subject}&body=${body}`;
+    });
+
+    function showConfetti(){
+      const container = document.getElementById('confetti');
+      container.innerHTML = '';
+      for(let i=0;i<40;i++){
+        const el = document.createElement('div');
+        el.style.position='absolute';
+        el.style.left = (Math.random()*100)+'%';
+        el.style.top = (Math.random()*20)+'%';
+        el.style.width = el.style.height = (6+Math.random()*8)+'px';
+        el.style.borderRadius='2px';
+        el.style.opacity = '0.95';
+        el.style.transform = 'translateY(0)';
+        el.style.background = `hsl(${Math.floor(Math.random()*360)},80%,60%)`;
+        el.style.animation = `fall 1200ms linear forwards`;
+        el.style.animationDelay = (Math.random()*200)+'ms';
+        container.appendChild(el);
+      }
+      setTimeout(()=>{ container.innerHTML=''; }, 1800);
+    }
+
+    const s = document.createElement('style');
+    s.textContent = `@keyframes fall { to { transform: translateY(120vh) rotate(360deg); opacity:0.95 } }`;
+    document.head.appendChild(s);
+  </script>
+</body>
+</html>
